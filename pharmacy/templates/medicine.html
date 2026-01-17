@@ -1,0 +1,19 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Medicines</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <h2>Available Medicines</h2>
+    <ul>
+        {% for medicine in medicines %}
+            <li>{{ medicine.name }} - {{ medicine.quantity }} units - ₹{{ medicine.price }}</li>
+        {% empty %}
+            <li>No medicines available.</li>
+        {% endfor %}
+    </ul>
+    <a href="{% url 'index' %}">Back to Home</a>
+</body>
+</html>

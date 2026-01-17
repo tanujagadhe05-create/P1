@@ -1,0 +1,1022 @@
+{% extends 'pharmacy/base.html' %}
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Details</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <style>
+        .medicine-detail-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .detail-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.6s ease;
+        }
+
+        .detail-header h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+        }
+
+        .detail-header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .medicine-image-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            text-align: center;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .medicine-image {
+            width: 100%;
+            max-width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 80px;
+            margin: 20px auto;
+        }
+
+        .availability-badge {
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 20px;
+            font-size: 16px;
+        }
+
+        .availability-badge.available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .availability-badge.low-stock {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .availability-badge.out-of-stock {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .medicine-info-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            animation: fadeIn 0.8s ease;
+        }
+
+        .price-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price-display {
+            text-align: left;
+        }
+
+        .price-display .label {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .price-display .amount {
+            font-size: 42px;
+            font-weight: 700;
+        }
+
+        .price-display .original {
+            font-size: 18px;
+            text-decoration: line-through;
+            opacity: 0.7;
+            margin-left: 10px;
+        }
+
+        .discount-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .info-group {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-group:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .info-label {
+            color: #666;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            color: var(--dark-color);
+            font-size: 16px;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .badge {
+            background: #e7f3ff;
+            color: var(--primary-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .badge.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge.success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-primary, .btn-secondary {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Tabs Section */
+        .tabs-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 40px;
+            overflow: hidden;
+            animation: fadeIn 1s ease;
+        }
+
+        .tabs-header {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            background: #f9f9f9;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 20px 30px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            white-space: nowrap;
+            min-width: 180px;
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab-button:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-content h3 {
+            color: var(--primary-color);
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+
+        .tab-content p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .ingredient-list,
+        .instruction-list {
+            list-style: none;
+            margin: 15px 0;
+        }
+
+        .ingredient-list li,
+        .instruction-list li {
+            padding: 10px 0 10px 30px;
+            color: #555;
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .ingredient-list li:before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .instruction-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .rating-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .rating-display {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .rating-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .rating-stars {
+            font-size: 20px;
+            color: #ffc107;
+            letter-spacing: 3px;
+        }
+
+        .rating-text {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .warning-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .warning-box p {
+            color: #856404;
+            margin: 0;
+            line-height: 1.6;
+        }
+
+        .side-effects-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .side-effect-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid var(--danger-color);
+        }
+
+        .side-effect-card strong {
+            color: var(--dark-color);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .side-effect-card small {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .faq-item {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .faq-item strong {
+            color: var(--dark-color);
+            display: block;
+            margin-bottom: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .faq-item p {
+            color: #666;
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .trust-indicators {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .trust-badge {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: var(--transition);
+        }
+
+        .trust-badge:hover {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        .trust-badge i {
+            font-size: 32px;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .trust-badge strong {
+            display: block;
+            color: var(--dark-color);
+            margin-bottom: 5px;
+        }
+
+        .trust-badge small {
+            color: #666;
+            font-size: 12px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side-effects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .trust-indicators {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .price-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .medicine-detail-container {
+                padding: 15px 10px;
+            }
+
+            .detail-header {
+                padding: 25px;
+            }
+
+            .detail-header h1 {
+                font-size: 28px;
+            }
+
+            .main-grid {
+                gap: 20px;
+            }
+
+            .medicine-info-section,
+            .medicine-image-section {
+                padding: 20px;
+            }
+
+            .tabs-header {
+                flex-wrap: wrap;
+            }
+
+            .tab-button {
+                padding: 15px 20px;
+                min-width: 140px;
+                font-size: 13px;
+            }
+
+            .tab-content {
+                padding: 20px;
+            }
+
+            .trust-indicators {
+                grid-template-columns: 1fr;
+            }
+
+            .trust-badge {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="medicine-detail-container">
+        <!-- Header -->
+        <div class="detail-header">
+            <h1><i class="fas fa-pills"></i> Medicine Detail Information</h1>
+            <p>Comprehensive information about the medicine you're interested in</p>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Left: Image & Quick Info -->
+            <div class="medicine-image-section">
+                <div class="medicine-image">
+                    <i class="fas fa-capsules"></i>
+                </div>
+                <h2>Medicine Name Here</h2>
+                <p style="color: #666;">Strength & Form</p>
+                
+                <div class="badge-group">
+                    <span class="badge success">Verified</span>
+                    <span class="badge">Fast Delivery</span>
+                    <span class="badge">Authentic</span>
+                </div>
+
+                <div class="availability-badge available">
+                    <i class="fas fa-check-circle"></i> In Stock (120 units available)
+                </div>
+            </div>
+
+            <!-- Right: Price & Info -->
+            <div class="medicine-info-section">
+                <!-- Price Section -->
+                <div class="price-section">
+                    <div class="price-display">
+                        <div class="label">Price</div>
+                        <div>
+                            <span class="amount">₹199</span>
+                            <span class="original">₹299</span>
+                        </div>
+                    </div>
+                    <div class="discount-badge">
+                        <i class="fas fa-tag"></i> 33% OFF
+                    </div>
+                </div>
+
+                <!-- Key Information -->
+                <div class="info-group">
+                    <div class="info-label">Medicine Name</div>
+                    <div class="info-value">Aspirin 500mg Tablet</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Category</div>
+                    <div class="info-value">Pain Relief</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Strength</div>
+                    <div class="info-value">500mg</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Form</div>
+                    <div class="info-value">Tablet</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Manufacturer</div>
+                    <div class="info-value">Bayer Healthcare Pvt. Ltd.</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Country of Origin</div>
+                    <div class="info-value">India</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Prescription Required</div>
+                    <div class="info-value"><span class="badge success">Not Required</span></div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Batch Number</div>
+                    <div class="info-value">BN-2024-789456</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Expiry Date</div>
+                    <div class="info-value">March 2026</div>
+                </div>
+
+                <div class="info-group">
+                    <div class="info-label">Stock Status</div>
+                    <div class="info-value"><span class="badge success">In Stock</span></div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn-primary">
+                        <i class="fas fa-shopping-cart"></i> Add to Cart
+                    </button>
+                    <button class="btn-secondary">
+                        <i class="fas fa-heart"></i> Wishlist
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trust Indicators -->
+        <div class="trust-indicators">
+            <div class="trust-badge">
+                <i class="fas fa-check-circle"></i>
+                <strong>100% Authentic</strong>
+                <small>Verified from manufacturers</small>
+            </div>
+            <div class="trust-badge">
+                <i class="fas fa-lock"></i>
+                <strong>Secure Delivery</strong>
+                <small>Tamper-proof packaging</small>
+            </div>
+            <div class="trust-badge">
+                <i class="fas fa-star"></i>
+                <strong>4.8 Rating</strong>
+                <small>Based on 2,450 reviews</small>
+            </div>
+        </div>
+
+        <!-- Tabs Section -->
+        <div class="tabs-container">
+            <div class="tabs-header">
+                <button class="tab-button active" onclick="switchTab('overview')">
+                    <i class="fas fa-info-circle"></i> Overview
+                </button>
+                <button class="tab-button" onclick="switchTab('composition')">
+                    <i class="fas fa-microscope"></i> Composition
+                </button>
+                <button class="tab-button" onclick="switchTab('uses')">
+                    <i class="fas fa-check"></i> Uses
+                </button>
+                <button class="tab-button" onclick="switchTab('sideeffects')">
+                    <i class="fas fa-exclamation-triangle"></i> Side Effects
+                </button>
+                <button class="tab-button" onclick="switchTab('dosage')">
+                    <i class="fas fa-syringe"></i> Dosage
+                </button>
+                <button class="tab-button" onclick="switchTab('warnings')">
+                    <i class="fas fa-shield-alt"></i> Warnings
+                </button>
+                <button class="tab-button" onclick="switchTab('reviews')">
+                    <i class="fas fa-star"></i> Reviews
+                </button>
+                <button class="tab-button" onclick="switchTab('faq')">
+                    <i class="fas fa-question-circle"></i> FAQ
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overview" class="tab-content active">
+                <h3>Medicine Overview</h3>
+                <p>
+                    Aspirin is a non-steroidal anti-inflammatory drug (NSAID) used to reduce fever, pain, or inflammation. It is commonly used for headaches, muscle aches, backache, minor arthritis pain, toothaches, and menstrual cramps.
+                </p>
+                <p>
+                    This medicine is also used as a blood thinner in patients at risk for heart attack or stroke. The dose, form, and how often you take it will depend on what you are treating.
+                </p>
+
+                <div class="rating-section">
+                    <div class="rating-display">
+                        <div class="rating-number">4.8</div>
+                        <div>
+                            <div class="rating-stars">★★★★★</div>
+                            <div class="rating-text">Based on 2,450 verified reviews</div>
+                        </div>
+                    </div>
+                    <p style="color: #666; margin: 0;">Customers love this medicine for its effectiveness and quick relief. High satisfaction rate among users.</p>
+                </div>
+
+                <div style="background: #e7f3ff; padding: 20px; border-radius: 8px; margin-top: 20px;">
+                    <strong style="color: var(--primary-color);">💡 Pro Tip:</strong>
+                    <p style="color: #555; margin: 10px 0 0 0;">Take with food or milk if you have a sensitive stomach. Stay hydrated and don't exceed recommended dose.</p>
+                </div>
+            </div>
+
+            <!-- Composition Tab -->
+            <div id="composition" class="tab-content">
+                <h3>Active & Inactive Ingredients</h3>
+                
+                <h4 style="color: var(--primary-color); margin-top: 20px;">Active Ingredients</h4>
+                <ul class="ingredient-list">
+                    <li><strong>Aspirin (Acetylsalicylic Acid)</strong> - 500mg</li>
+                </ul>
+
+                <h4 style="color: var(--primary-color); margin-top: 20px;">Inactive Ingredients</h4>
+                <ul class="ingredient-list">
+                    <li>Microcrystalline Cellulose</li>
+                    <li>Croscarmellose Sodium</li>
+                    <li>Magnesium Stearate</li>
+                    <li>Hydroxypropyl Methylcellulose</li>
+                    <li>Titanium Dioxide</li>
+                    <li>Iron Oxide (Red)</li>
+                    <li>Polyethylene Glycol</li>
+                </ul>
+
+                <div class="warning-box">
+                    <h4><i class="fas fa-info-circle"></i> Allergen Information</h4>
+                    <p>This product may contain: Soy. Always check the label for complete ingredient information.</p>
+                </div>
+            </div>
+
+            <!-- Uses Tab -->
+            <div id="uses" class="tab-content">
+                <h3>Uses & Benefits</h3>
+                <p>Aspirin is used to treat or prevent the following conditions:</p>
+                <ul class="ingredient-list">
+                    <li><strong>Pain Relief</strong> - Headaches, migraines, muscle pain, backache</li>
+                    <li><strong>Fever Reduction</strong> - Helps lower body temperature during fever</li>
+                    <li><strong>Anti-Inflammatory</strong> - Reduces inflammation from arthritis and other conditions</li>
+                    <li><strong>Blood Clotting Prevention</strong> - Reduces risk of heart attack and stroke</li>
+                    <li><strong>Dental Pain</strong> - Relief from toothaches and post-dental procedures</li>
+                    <li><strong>Period Cramps</strong> - Reduces menstrual pain</li>
+                </ul>
+
+                <div class="warning-box" style="margin-top: 25px;">
+                    <h4><i class="fas fa-lightbulb"></i> When to Use</h4>
+                    <p>Use when experiencing pain, fever, or as directed by your doctor for cardiovascular health. Should not be used as a substitute for medical advice.</p>
+                </div>
+            </div>
+
+            <!-- Side Effects Tab -->
+            <div id="sideeffects" class="tab-content">
+                <h3>Common & Serious Side Effects</h3>
+                
+                <h4 style="color: var(--primary-color); margin-top: 20px; margin-bottom: 15px;">Common Side Effects (Usually Mild)</h4>
+                <div class="side-effects-grid">
+                    <div class="side-effect-card">
+                        <strong>Upset Stomach</strong>
+                        <small>Nausea or indigestion - Take with food</small>
+                    </div>
+                    <div class="side-effect-card">
+                        <strong>Heartburn</strong>
+                        <small>Avoid on empty stomach</small>
+                    </div>
+                    <div class="side-effect-card">
+                        <strong>Mild Rash</strong>
+                        <small>Itching or skin irritation - usually subsides</small>
+                    </div>
+                    <div class="side-effect-card">
+                        <strong>Dizziness</strong>
+                        <small>Avoid driving if affected</small>
+                    </div>
+                </div>
+
+                <h4 style="color: var(--danger-color); margin-top: 25px; margin-bottom: 15px;">Serious Side Effects (Seek Medical Help)</h4>
+                <div class="warning-box" style="background: #f8d7da; border-left-color: var(--danger-color);">
+                    <h4 style="color: var(--danger-color);"><i class="fas fa-exclamation-circle"></i> Serious Symptoms</h4>
+                    <p>
+                        Vomiting blood, black tarry stools, severe stomach pain, difficulty breathing, severe allergic reaction, unusual bleeding/bruising, ringing in ears, signs of heart attack or stroke.
+                        <br><strong style="color: var(--danger-color);">SEEK IMMEDIATE MEDICAL ATTENTION if any of these occur.</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Dosage Tab -->
+            <div id="dosage" class="tab-content">
+                <h3>Dosage & Instructions</h3>
+                
+                <h4 style="color: var(--primary-color); margin: 20px 0 15px 0;">For Pain & Fever</h4>
+                <ul class="instruction-list">
+                    <li><strong>Adult Dose:</strong> 1-2 tablets (500-1000mg) every 4-6 hours</li>
+                    <li><strong>Maximum Daily Dose:</strong> 4000mg (8 tablets) per day</li>
+                    <li><strong>Children (>12 years):</strong> Same as adults</li>
+                    <li><strong>Children (6-12 years):</strong> Consult doctor for appropriate dosage</li>
+                </ul>
+
+                <h4 style="color: var(--primary-color); margin: 20px 0 15px 0;">For Heart Protection</h4>
+                <ul class="instruction-list">
+                    <li><strong>Preventive Dose:</strong> 75-325mg once daily</li>
+                    <li><strong>Duration:</strong> As prescribed by doctor (may be long-term)</li>
+                    <li><strong>Timing:</strong> Take at same time each day</li>
+                </ul>
+
+                <h4 style="color: var(--primary-color); margin: 20px 0 15px 0;">General Instructions</h4>
+                <ul class="instruction-list">
+                    <li>Take with a full glass of water</li>
+                    <li>Take with food or milk to prevent stomach upset</li>
+                    <li>Don't crush or chew the tablet (unless directed)</li>
+                    <li>Don't exceed recommended dose</li>
+                    <li>Don't take longer than 10 days without consulting doctor</li>
+                </ul>
+
+                <div class="warning-box">
+                    <h4><i class="fas fa-clock"></i> Missed Dose</h4>
+                    <p>If you miss a dose, take it as soon as you remember. If it's close to the next dose, skip the missed dose and resume your regular schedule. Never take a double dose.</p>
+                </div>
+            </div>
+
+            <!-- Warnings Tab -->
+            <div id="warnings" class="tab-content">
+                <h3>Warnings, Precautions & Contraindications</h3>
+
+                <h4 style="color: var(--primary-color); margin: 20px 0 15px 0;">Do NOT Use If</h4>
+                <ul class="ingredient-list">
+                    <li>Allergic to aspirin or any NSAID</li>
+                    <li>Have asthma triggered by NSAIDs</li>
+                    <li>Have severe bleeding disorder or hemophilia</li>
+                    <li>Have serious liver or kidney disease</li>
+                    <li>In last 3 months of pregnancy</li>
+                </ul>
+
+                <h4 style="color: var(--warning-color); margin: 20px 0 15px 0;">Precautions & Drug Interactions</h4>
+                <ul class="ingredient-list">
+                    <li>May interact with blood thinners (warfarin, clopidogrel)</li>
+                    <li>Caution with other NSAIDs (ibuprofen, naproxen)</li>
+                    <li>May reduce effectiveness of certain blood pressure medications</li>
+                    <li>Increases risk of side effects with corticosteroids</li>
+                    <li>Pregnancy: Avoid especially in last trimester</li>
+                    <li>Breastfeeding: Use with caution; may pass into breast milk</li>
+                </ul>
+
+                <div class="warning-box">
+                    <h4><i class="fas fa-exclamation-triangle"></i> Special Warnings</h4>
+                    <p>
+                        If you have a history of stomach ulcers, heart disease, high blood pressure, or are over 60 years old, consult your doctor before using. 
+                        Long-term use of aspirin may increase risk of GI bleeding. Never give aspirin to children with fever due to viral infection without doctor's approval.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Reviews Tab -->
+            <div id="reviews" class="tab-content">
+                <h3>Customer Reviews & Ratings</h3>
+                
+                <div style="margin-bottom: 30px;">
+                    <div style="display: flex; align-items: center; gap: 30px; margin-bottom: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 48px; font-weight: 700; color: var(--primary-color);">4.8</div>
+                            <div style="font-size: 24px; color: #ffc107; letter-spacing: 2px;">★★★★★</div>
+                            <div style="color: #666; font-size: 14px;">2,450 Reviews</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                                <span style="width: 40px; color: #666;">★★★★★</span>
+                                <div style="height: 8px; background: #eee; flex: 1; border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: #ffc107; width: 75%;"></div>
+                                </div>
+                                <span style="width: 40px; color: #666; text-align: right;">1,840</span>
+                            </div>
+                            <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                                <span style="width: 40px; color: #666;">★★★★</span>
+                                <div style="height: 8px; background: #eee; flex: 1; border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: #ffc107; width: 15%;"></div>
+                                </div>
+                                <span style="width: 40px; color: #666; text-align: right;">368</span>
+                            </div>
+                            <div style="margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                                <span style="width: 40px; color: #666;">★★★</span>
+                                <div style="height: 8px; background: #eee; flex: 1; border-radius: 4px; overflow: hidden;">
+                                    <div style="height: 100%; background: #ffc107; width: 6%;"></div>
+                                </div>
+                                <span style="width: 40px; color: #666; text-align: right;">147</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-top: 25px;">
+                        <h4 style="color: var(--dark-color); margin-bottom: 10px;">What Customers Say</h4>
+                        <ul class="ingredient-list">
+                            <li><strong>"Works quickly for headaches"</strong> - Gets relief within 30 minutes</li>
+                            <li><strong>"Affordable and effective"</strong> - Good value for money</li>
+                            <li><strong>"No side effects"</strong> - Well tolerated by most users</li>
+                            <li><strong>"Trusted brand"</strong> - Reliable for years</li>
+                            <li><strong>"Fast delivery"</strong> - Received within 1-2 days</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FAQ Tab -->
+            <div id="faq" class="tab-content">
+                <h3>Frequently Asked Questions</h3>
+
+                <div class="faq-item">
+                    <strong>Can I take aspirin daily?</strong>
+                    <p>Low-dose aspirin (75-325mg) can be taken daily for heart protection as prescribed by doctor. Higher doses should not exceed 10 days without medical consultation.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>Is aspirin safe for children?</strong>
+                    <p>Not recommended for children with fever due to viral infections. For children over 12 years with other pain conditions, use appropriate dosage. Consult pediatrician before use.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>Can I take aspirin with other medications?</strong>
+                    <p>Aspirin can interact with blood thinners, NSAIDs, and blood pressure medications. Always inform your doctor about all medicines you're taking.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>How long does aspirin take to work?</strong>
+                    <p>Usually works within 30-60 minutes. For best results, take with water on full stomach or with food if stomach sensitive.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>Is this medicine available without prescription?</strong>
+                    <p>Yes, over-the-counter aspirin doesn't require prescription. However, for heart protection use, doctor's consultation is recommended.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>What if I'm pregnant?</strong>
+                    <p>Avoid aspirin, especially in last 3 months of pregnancy, unless specifically prescribed by your doctor for heart protection.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>How should I store this medicine?</strong>
+                    <p>Store at room temperature (15-25°C), away from moisture and heat. Keep in original packaging. Don't use after expiry date.</p>
+                </div>
+
+                <div class="faq-item">
+                    <strong>Can I take more than recommended dose?</strong>
+                    <p>No. Exceeding recommended dose increases risk of serious side effects including stomach bleeding. Never self-exceed dosage.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products Section -->
+        <div style="background: white; padding: 40px; border-radius: 12px; box-shadow: var(--shadow-md); margin-top: 40px;">
+            <h2 style="color: var(--primary-color); margin-bottom: 30px;"><i class="fas fa-boxes"></i> Related Products</h2>
+            <p style="color: #666; margin-bottom: 25px;">Customers who bought this medicine also bought:</p>
+            
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;">
+                <!-- Related Product Cards would go here -->
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"><i class="fas fa-tablets"></i></div>
+                    <h4 style="color: var(--dark-color);">Ibuprofen 400mg</h4>
+                    <p style="color: #666; font-size: 14px;">Anti-inflammatory</p>
+                    <div style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">₹149</div>
+                </div>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"><i class="fas fa-capsules"></i></div>
+                    <h4 style="color: var(--dark-color);">Paracetamol 500mg</h4>
+                    <p style="color: #666; font-size: 14px;">Fever & Pain Relief</p>
+                    <div style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">₹89</div>
+                </div>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"><i class="fas fa-pills"></i></div>
+                    <h4 style="color: var(--dark-color);">Diclofenac 50mg</h4>
+                    <p style="color: #666; font-size: 14px;">Anti-inflammatory</p>
+                    <div style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">₹179</div>
+                </div>
+                <div style="background: #f9f9f9; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; transition: var(--transition);" onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="font-size: 48px; color: var(--primary-color); margin-bottom: 10px;"><i class="fas fa-vial"></i></div>
+                    <h4 style="color: var(--dark-color);">Cough Syrup 100ml</h4>
+                    <p style="color: #666; font-size: 14px;">Cold & Cough Relief</p>
+                    <div style="color: var(--primary-color); font-weight: 600; margin-top: 10px;">₹129</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            // Remove active class from buttons
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.closest('.tab-button').classList.add('active');
+        }
+    </script>
+</body>
+</html>

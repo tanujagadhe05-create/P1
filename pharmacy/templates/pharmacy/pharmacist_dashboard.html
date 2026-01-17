@@ -1,0 +1,571 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacist Dashboard - Digital Pharmacy</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .pharmacist-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-header h1 {
+            margin: 0 0 10px 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn:hover {
+            color: #667eea;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .alert-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .low-stock {
+            background: #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .low-stock.critical {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .action-buttons button {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #0056b3;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: #1e7e34;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-reject:hover {
+            background: #c82333;
+        }
+
+        .btn-update {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #0c5460;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .refill-request {
+            background: #f0f7ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #007bff;
+        }
+
+        .delivery-timeline {
+            position: relative;
+            padding: 20px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .timeline-marker.completed {
+            background: #28a745;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-top: 5px;
+        }
+
+        .timeline-content h4 {
+            margin: 0 0 5px 0;
+        }
+
+        .timeline-content p {
+            margin: 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .low-stock {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .action-buttons {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-pills"></i>
+                <span>Digital Pharmacy - Pharmacist Panel</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="{% url 'customer_dashboard' %}">Customer</a></li>
+                <li><a href="{% url 'pharmacist_dashboard' %}">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="pharmacist-container">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1><i class="fas fa-hospital-user"></i> Pharmacist Dashboard</h1>
+            <p>Manage medicines, orders, deliveries, and inventory</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <i class="fas fa-boxes"></i>
+                <div class="number">{{ total_medicines }}</div>
+                <div class="label">Total Medicines</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-shopping-bag"></i>
+                <div class="number">{{ total_orders }}</div>
+                <div class="label">Total Orders</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div class="number">{{ low_stock|length }}</div>
+                <div class="label">Low Stock Alerts</div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-truck"></i>
+                <div class="number" id="pendingDeliveries">0</div>
+                <div class="label">Pending Deliveries</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('inventory')">
+                <i class="fas fa-warehouse"></i> Inventory Management
+            </button>
+            <button class="tab-btn" onclick="switchTab('orders')">
+                <i class="fas fa-list"></i> Orders
+            </button>
+            <button class="tab-btn" onclick="switchTab('delivery')">
+                <i class="fas fa-map"></i> Delivery Tracking
+            </button>
+            <button class="tab-btn" onclick="switchTab('alerts')">
+                <i class="fas fa-bell"></i> Alerts & Refills
+            </button>
+        </div>
+
+        <!-- Inventory Tab -->
+        <div id="inventory" class="tab-content active">
+            <h2>Inventory Management</h2>
+            
+            {% if low_stock %}
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #ff6b6b;">⚠️ Low Stock Alert</h3>
+                {% for medicine in low_stock %}
+                <div class="low-stock {% if medicine.stock == 0 %}critical{% endif %}">
+                    <div>
+                        <strong>{{ medicine.name }}</strong>
+                        <p>{{ medicine.category }} | {{ medicine.dosage }}</p>
+                    </div>
+                    <div>Current: <strong>{{ medicine.stock }}</strong></div>
+                    <div>Min Level: <strong>{{ medicine.min_stock_level }}</strong></div>
+                    <button class="btn btn-small" onclick="openStockModal({{ medicine.id }}, '{{ medicine.name }}', {{ medicine.stock }})">
+                        <i class="fas fa-edit"></i> Update
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Medicine Name</th>
+                            <th>Category</th>
+                            <th>Current Stock</th>
+                            <th>Price</th>
+                            <th>Manufacturer</th>
+                            <th>Min Level</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for medicine in medicines %}
+                        <tr>
+                            <td><strong>{{ medicine.name }}</strong></td>
+                            <td>{{ medicine.category }}</td>
+                            <td>
+                                <span style="{% if medicine.stock <= medicine.min_stock_level %}color: #ff6b6b; font-weight: bold;{% endif %}">
+                                    {{ medicine.stock }}
+                                </span>
+                            </td>
+                            <td>₹{{ medicine.price }}</td>
+                            <td>{{ medicine.manufacturer }}</td>
+                            <td>{{ medicine.min_stock_level }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-edit" onclick="openStockModal({{ medicine.id }}, '{{ medicine.name }}', {{ medicine.stock }})">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Orders Tab -->
+        <div id="orders" class="tab-content">
+            <h2>Order Management</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Order Date</th>
+                            <th>Status</th>
+                            <th>Total Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.customer.name }}</td>
+                            <td>{{ order.order_date|date:"d M Y" }}</td>
+                            <td><span class="alert-badge" style="background: #007bff;">{{ order.status }}</span></td>
+                            <td>₹{{ order.total_amount }}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="btn-update" onclick="openOrderModal({{ order.id }})">
+                                        <i class="fas fa-edit"></i> Update
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Delivery Tab -->
+        <div id="delivery" class="tab-content">
+            <h2>Real-time Delivery Tracking</h2>
+            <div id="deliveryTrackingList"></div>
+        </div>
+
+        <!-- Alerts & Refills Tab -->
+        <div id="alerts" class="tab-content">
+            <h2>Refill Requests</h2>
+            <div id="refillRequestsList"></div>
+        </div>
+    </div>
+
+    <!-- Stock Update Modal -->
+    <div id="stockModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Update Stock</h2>
+                <button class="close-modal" onclick="closeStockModal()">&times;</button>
+            </div>
+            <form id="stockForm" onsubmit="updateStock(event)">
+                <input type="hidden" id="medicineId">
+                <div class="form-group">
+                    <label>Medicine Name</label>
+                    <input type="text" id="medicineName" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Current Stock</label>
+                    <input type="number" id="currentStock" readonly>
+                </div>
+                <div class="form-group">
+                    <label>New Stock</label>
+                    <input type="number" id="newStock" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Minimum Stock Level</label>
+                    <input type="number" id="minStockLevel" required min="1">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Update Stock</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Status Modal -->
+    <div id="orderModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>Update Order Status</h2>
+                <button class="close-modal" onclick="closeOrderModal()">&times;</button>
+            </div>
+            <form id="orderForm" onsubmit="updateOrderStatus(event)">
+                <input type="hidden" id="orderId">
+                <div class="form-group">
+                    <label>Order Status</label>
+                    <select id="orderStatus" required>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Packed">Packed</option>
+                        <option value="In Transit">In Transit</option>
+                        <option value="Delivered">Delivered</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Update Status</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="{% static 'pharmacist.js' %}"></script>
+</body>
+</html>

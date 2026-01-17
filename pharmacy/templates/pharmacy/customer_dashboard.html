@@ -1,0 +1,423 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Digital Pharmacy</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            height: fit-content;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+        }
+
+        .sidebar-menu li {
+            margin: 10px 0;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #007bff;
+            color: white;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .content-section {
+            display: none;
+            padding: 30px;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .profile-form {
+            max-width: 500px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+        }
+
+        .medicine-search-container {
+            margin-bottom: 30px;
+        }
+
+        .medicine-search-container input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .cart-items {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .cart-item-name {
+            font-weight: 500;
+        }
+
+        .quantity-input {
+            width: 80px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+
+        .cart-total {
+            text-align: right;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 20px;
+            border-top: 2px solid #ddd;
+            margin-top: 10px;
+        }
+
+        .order-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #007bff;
+        }
+
+        .order-header {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .order-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            width: fit-content;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            color: white;
+        }
+
+        .status-confirmed {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .status-packed {
+            background: #6c63ff;
+            color: white;
+        }
+
+        .status-in-transit {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .status-delivered {
+            background: #28a745;
+            color: white;
+        }
+
+        .order-items-list {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .order-items-list li {
+            margin: 5px 0;
+            padding: 5px;
+        }
+
+        .tracking-info {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        .refill-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .refill-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+
+        .prescription-upload {
+            border: 2px dashed #007bff;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .prescription-upload:hover {
+            background: #f0f7ff;
+        }
+
+        .prescription-upload input {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+
+            .order-header,
+            .cart-item {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-pills"></i>
+                <span>Digital Pharmacy</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{% url 'index' %}">Home</a></li>
+                <li><a href="{% url 'customer_dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'pharmacist_dashboard' %}">Pharmacist</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h3>Customer Menu</h3>
+            <ul class="sidebar-menu">
+                <li><a href="#" onclick="showSection('profile')" class="menu-item active">
+                    <i class="fas fa-user"></i> My Profile
+                </a></li>
+                <li><a href="#" onclick="showSection('medicines')" class="menu-item">
+                    <i class="fas fa-search"></i> Search Medicines
+                </a></li>
+                <li><a href="#" onclick="showSection('orders')" class="menu-item">
+                    <i class="fas fa-box"></i> My Orders
+                </a></li>
+                <li><a href="#" onclick="showSection('refills')" class="menu-item">
+                    <i class="fas fa-sync"></i> Refills
+                </a></li>
+                <li><a href="#" onclick="showSection('tracking')" class="menu-item">
+                    <i class="fas fa-map"></i> Track Delivery
+                </a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Profile Section -->
+            <div id="profile" class="content-section active">
+                <h2>My Profile</h2>
+                <form method="POST" class="profile-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" value="{% if customer %}{{ customer.name }}{% endif %}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" name="email" value="{% if customer %}{{ customer.email }}{% endif %}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone" value="{% if customer %}{{ customer.phone }}{% endif %}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea name="address" required>{% if customer %}{{ customer.address }}{% endif %}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>City</label>
+                        <input type="text" name="city" value="{% if customer %}{{ customer.city }}{% endif %}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode</label>
+                        <input type="text" name="pincode" value="{% if customer %}{{ customer.pincode }}{% endif %}" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                </form>
+                {% if customer %}
+                <p style="margin-top: 20px; color: #28a745;">✓ Profile saved successfully</p>
+                {% endif %}
+            </div>
+
+            <!-- Search Medicines Section -->
+            <div id="medicines" class="content-section">
+                <h2>Search & Order Medicines</h2>
+                <div class="medicine-search-container">
+                    <input type="text" id="medicineSearch" placeholder="Search medicines..." onkeyup="customerSearchMedicines()">
+                    <div id="searchResults"></div>
+                </div>
+
+                <h3>Your Shopping Cart</h3>
+                <div class="cart-items">
+                    <div id="cartItemsList"></div>
+                    <div class="cart-total">
+                        Total: ₹<span id="cartTotal">0</span>
+                    </div>
+                    <button class="btn btn-primary" onclick="proceedToCheckout()" style="width: 100%; margin-top: 15px;">
+                        <i class="fas fa-credit-card"></i> Proceed to Checkout
+                    </button>
+                </div>
+
+                <!-- Prescription Upload -->
+                <h3 style="margin-top: 30px;">Upload Prescription (if needed)</h3>
+                <label for="prescriptionFile" class="prescription-upload">
+                    <input type="file" id="prescriptionFile" accept=".pdf,.jpg,.png,.jpeg">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: #007bff;"></i>
+                    <p>Click to upload prescription or drag and drop</p>
+                    <small>PDF, JPG, PNG (Max 5MB)</small>
+                </label>
+            </div>
+
+            <!-- Orders Section -->
+            <div id="orders" class="content-section">
+                <h2>My Orders</h2>
+                <div id="ordersList">
+                    {% if orders %}
+                        {% for order in orders %}
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <strong>Order #{{ order.id }}</strong>
+                                    <p style="margin: 5px 0; color: #666; font-size: 14px;">{{ order.order_date|date:"d M Y, H:i" }}</p>
+                                </div>
+                                <div>
+                                    <span class="order-status status-{{ order.status|lower|cut:' ' }}">{{ order.status }}</span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <strong style="font-size: 18px;">₹{{ order.total_amount }}</strong>
+                                </div>
+                            </div>
+                            <ul class="order-items-list">
+                                {% for item in order.items.all %}
+                                <li>{{ item.medicine.name }} × {{ item.quantity }} - ₹{{ item.price_at_purchase }}</li>
+                                {% endfor %}
+                            </ul>
+                            <div class="tracking-info">
+                                <strong>Delivery Address:</strong> {{ order.delivery_address }}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <p style="padding: 30px; text-align: center; color: #999;">No orders yet. <a href="#" onclick="showSection('medicines')">Order now!</a></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Refills Section -->
+            <div id="refills" class="content-section">
+                <h2>Medicine Refills</h2>
+                <p>Request refills for your regular medicines and we'll deliver them to your door.</p>
+                <div class="medicine-search-container">
+                    <input type="text" id="refillSearch" placeholder="Search medicine to refill..." onkeyup="searchRefillMedicines()">
+                </div>
+                <div class="refill-list" id="refillList"></div>
+            </div>
+
+            <!-- Tracking Section -->
+            <div id="tracking" class="content-section">
+                <h2>Track Your Delivery</h2>
+                <div class="medicine-search-container">
+                    <input type="text" id="trackingNumber" placeholder="Enter order ID or tracking number...">
+                    <button class="btn btn-primary" onclick="trackOrder()" style="width: 100%;">
+                        <i class="fas fa-search"></i> Track Order
+                    </button>
+                </div>
+                <div id="trackingInfo" style="margin-top: 30px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'customer.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Pharmacy System</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-pills"></i>
+                <span>Digital Pharmacy</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#medicines">Medicines</a></li>
+                <li><a href="{% url 'customer_dashboard' %}">Customer</a></li>
+                <li><a href="{% url 'pharmacist_dashboard' %}">Pharmacist</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Welcome to Digital Pharmacy</h1>
+            <p>Your trusted online medicine store with fast delivery and professional support</p>
+            <div class="hero-buttons">
+                <button class="btn btn-primary" onclick="scrollToSection('medicines')">Shop Now</button>
+                <button class="btn btn-secondary" onclick="location.href='{% url 'customer_dashboard' %}'">Order Medicine</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <h2>Why Choose Us</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fas fa-rocket"></i>
+                <h3>Fast Delivery</h3>
+                <p>Get medicines delivered to your doorstep within 24-48 hours</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Authentic Medicines</h3>
+                <p>100% genuine medicines from trusted manufacturers</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-headset"></i>
+                <h3>Expert Support</h3>
+                <p>Professional pharmacists available for consultation</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-lock"></i>
+                <h3>Secure Transactions</h3>
+                <p>Safe and encrypted payment processing</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Medicines Section -->
+    <section class="medicines-section" id="medicines">
+        <div class="container">
+            <h2>Available Medicines</h2>
+            
+            <!-- Search Bar -->
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search medicines by name or category...">
+                <button class="btn btn-small" onclick="searchMedicines()">Search</button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-container">
+                <label>Category: 
+                    <select id="categoryFilter" onchange="filterMedicines()">
+                        <option value="">All</option>
+                        <option value="General">General</option>
+                        <option value="Antibiotic">Antibiotic</option>
+                        <option value="Pain Relief">Pain Relief</option>
+                        <option value="Cold & Flu">Cold & Flu</option>
+                        <option value="Vitamins">Vitamins</option>
+                    </select>
+                </label>
+                <label>Stock Status:
+                    <select id="stockFilter" onchange="filterMedicines()">
+                        <option value="">All</option>
+                        <option value="in-stock">In Stock</option>
+                        <option value="out-of-stock">Out of Stock</option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- Medicines Grid -->
+            <div class="medicines-grid" id="medicinesGrid">
+                {% for medicine in medicines %}
+                <div class="medicine-card">
+                    <div class="medicine-image">
+                        <i class="fas fa-tablet"></i>
+                    </div>
+                    <div class="medicine-info">
+                        <h4>{{ medicine.name }}</h4>
+                        <p class="category">{{ medicine.category }}</p>
+                        <p class="description">{{ medicine.description|truncatewords:10 }}</p>
+                        <div class="dosage">
+                            <small>{{ medicine.dosage }}</small>
+                        </div>
+                        <div class="stock-info">
+                            {% if medicine.stock > 0 %}
+                                <span class="stock-status in-stock">In Stock ({{ medicine.stock }})</span>
+                            {% else %}
+                                <span class="stock-status out-of-stock">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                        {% if medicine.prescription_required %}
+                            <span class="prescription-badge">Rx Required</span>
+                        {% endif %}
+                    </div>
+                    <div class="medicine-price">
+                        <span class="price">₹{{ medicine.price }}</span>
+                    </div>
+                    <div class="medicine-actions">
+                        <button class="btn btn-small" onclick="viewMedicineDetails({{ medicine.id }})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn btn-small btn-primary" onclick="addToCart({{ medicine.id }}, '{{ medicine.name }}')" 
+                                {% if medicine.stock == 0 %}disabled{% endif %}>
+                            <i class="fas fa-shopping-cart"></i> Add
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if not medicines %}
+            <div class="no-medicines">
+                <p>No medicines available at the moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Low Stock Alert Banner -->
+    {% if low_stock_count > 0 %}
+    <section class="alert-banner">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>{{ low_stock_count }} medicine(s) running low on stock</span>
+    </section>
+    {% endif %}
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <h2>Get in Touch</h2>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <i class="fas fa-phone"></i>
+                    <p>+91-1234-567-890</p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-envelope"></i>
+                    <p>support@digitalpharmacy.com</p>
+                </div>
+                <div class="contact-item">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <p>123 Health Street, Medical City, MC 12345</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2026 Digital Pharmacy. All rights reserved.</p>
+            <div class="footer-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms & Conditions</a>
+                <a href="#">About Us</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Medicine Details Modal -->
+    <div id="medicineModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeMedicineModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script src="{% static 'main.js' %}"></script>
+</body>
+</html>
